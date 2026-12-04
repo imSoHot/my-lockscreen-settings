@@ -1,0 +1,17 @@
+[package]
+name = "lockscreen-settings"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.79"
+default-run = "lockscreen-settings"
+
+[[bin]]
+name = "lockscreen-settings-gui"
+path = "src/gui.rs"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.58", features = ["Foundation", "Storage", "System_UserProfile", "Win32_System_WinRT", "Win32_UI_WindowsAndMessaging"] }
+winreg = "0.52"
+image = { version = "=0.25.5", default-features = false, features = ["bmp", "jpeg", "png"] }
+tempfile = "=3.15.0"
+windows-sys = { version = "0.48", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_System_LibraryLoader", "Win32_System_Registry", "Win32_System_Threading", "Win32_UI_Controls_Dialogs", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
