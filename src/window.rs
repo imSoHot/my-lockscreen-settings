@@ -159,8 +159,16 @@ unsafe fn handle_command(hwnd: HWND, id: i32) {
                 }
                 return;
             }
-            let result = crate::screensaver::apply(hwnd, Path::new(&path), logo.as_deref());
-            (result, "锁屏图片已应用，图片屏保已设为 10 分钟。按 Win + L 查看锁屏。")
+            let result = std::thread::Builder::new()
+                .spawn(move || {
+                    crate::artwork::apply_background(Path::new(&path), logo.as_deref())
+                        .map_err(|error| error.to_string())
+                })
+                .map_err(|error| error.to_string())
+                .and_then(|worker| {
+                    worker.join().map_err(|_| "应用锁屏图片时线程意外退出。".to_owned())?
+                });
+            (result, "锁屏图片已应用。按 Win + L 查看。")
         }
         _ => return,
     };

@@ -33,3 +33,13 @@ pub fn compose(background: &Path, logo: Option<&Path>) -> Result<RgbaImage> {
     Ok(canvas)
 }
 
+pub fn apply_background(background: &Path, logo: Option<&Path>) -> Result<()> {
+    if logo.is_none() {
+        return crate::app::set_background(background);
+    }
+    let directory = tempfile::tempdir()?;
+    let path = directory.path().join("lockscreen.png");
+    compose(background, logo)?.save(&path)?;
+    crate::app::set_background(&path)
+}
+
