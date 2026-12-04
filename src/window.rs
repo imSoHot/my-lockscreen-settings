@@ -168,24 +168,7 @@ unsafe fn handle_command(hwnd: HWND, id: i32) {
                 .and_then(|worker| {
                     worker.join().map_err(|_| "应用锁屏图片时线程意外退出。".to_owned())?
                 });
-            let result = result.and_then(|()| {
-                use std::ffi::OsStr;
-                let failures: Vec<_> = [
-                    crate::app::set_screensaver_timeout(15),
-                    crate::app::set_screensaver_secure(),
-                    crate::app::set_display(OsStr::new("ac"), OsStr::new("60")),
-                    crate::app::set_locked_display_timeout_ac(),
-                ]
-                .into_iter()
-                .filter_map(|result| result.err().map(|error| error.to_string()))
-                .collect();
-                if failures.is_empty() {
-                    Ok(())
-                } else {
-                    Err(format!("锁屏图片已应用。以下设置未能完成：\n{}", failures.join("\n")))
-                }
-            });
-            (result, "锁屏图片已应用。屏保等待 15 分钟，恢复时显示登录屏幕。接通电源时，普通关屏和锁定后关屏超时均为 60 分钟。")
+            (result, "锁屏图片已应用。")
         }
         _ => return,
     };
