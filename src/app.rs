@@ -137,16 +137,56 @@ pub fn set_screensaver(value: &OsStr) -> Result<()> {
         desktop.set_value("SCRNSAVE.EXE", &blank.to_string_lossy().into_owned())?;
     }
 
-    set_parameter(SPI_SETSCREENSAVETIMEOUT, minutes * 60, "修改屏保等待时间")?;
-    set_parameter(SPI_SETSCREENSAVESECURE, 1, "设置屏保恢复时要求登录")?;
+    set_screensaver_timeout(minutes)?;
+    set_screensaver_secure()?;
     set_parameter(SPI_SETSCREENSAVEACTIVE, 1, "启用屏保")?;
     println!("已设置空闲 {minutes} 分钟后启动屏保，恢复时要求登录。");
     Ok(())
 }
 
+pub fn set_screensaver_timeout(minutes: u32) -> Result<()> {
+    set_parameter(SPI_SETSCREENSAVETIMEOUT, minutes * 60, "修改屏保等待时间")
+}
+
+pub fn set_screensaver_secure() -> Result<()> {
+    set_parameter(SPI_SETSCREENSAVESECURE, 1, "设置屏保恢复时要求登录")
+}
+
 fn windows_tool(name: &str) -> Result<std::path::PathBuf> {
     let windows = env::var_os("SystemRoot").ok_or("缺少 SystemRoot 环境变量。")?;
     Ok(Path::new(&windows).join("System32").join(name))
+}
+
+pub fn set_locked_display_timeout_ac() -> Result<()> {
+    let powercfg = windows_tool("powercfg.exe")?;
+    let active = Command::new(&powercfg)
+        .creation_flags(0x0800_0000)
+        .arg("/getactivescheme")
+        .output()?;
+    if !active.status.success() {
+        return Err(format!("读取当前电源计划失败（{}）。", active.status).into());
+    }
+    let output = String::from_utf8_lossy(&active.stdout);
+    let scheme = output.split_ascii_whitespace().find(|word| {
+        word.len() == 36 && word.bytes().enumerate().all(|(index, byte)| {
+            if matches!(index, 8 | 13 | 18 | 23) { byte == b'-' } else { byte.is_ascii_hexdigit() }
+        })
+    }).ok_or("无法识别当前电源计划。")?;
+    let write = Command::new(&powercfg)
+        .creation_flags(0x0800_0000)
+        .args(["/setacvalueindex", scheme, "SUB_VIDEO", "8ec4b3a5-6868-48c2-be75-4f3044be88a7", "3600"])
+        .status()?;
+    if !write.success() {
+        return Err(format!("设置锁定后关屏超时失败（{write}）。").into());
+    }
+    let apply = Command::new(powercfg)
+        .creation_flags(0x0800_0000)
+        .args(["/setactive", scheme])
+        .status()?;
+    if !apply.success() {
+        return Err(format!("锁定后关屏超时已写入，但重新应用电源计划失败（{apply}）。").into());
+    }
+    Ok(())
 }
 
 pub fn set_display(source: &OsStr, value: &OsStr) -> Result<()> {
