@@ -1,8 +1,8 @@
-# Windows 锁屏设置
+# MyLockScreen
 
 这是一个适用于 Windows 10/11 的 Rust 程序。请在准备修改设置的 Windows 用户会话中运行。
 
-双击 `lockscreen-settings-wallpaper.exe` 打开中文设置窗口。用「浏览…」选择图片，再点击「应用锁屏」。此按钮只更换锁屏背景。
+在 [GitHub Releases](https://github.com/imSoHot/my-lockscreen-settings/releases/latest) 下载 MyLockScreen 的 Windows 可执行文件，双击打开。用「浏览…」选择图片，再点击「应用锁屏」。此按钮只更换锁屏背景。
 
 在「LOGO 图片」栏可另选一张 PNG、JPEG 或 BMP 图片。LOGO 等比缩放至背景图宽度的 25% 以内，并放在右下角。点击「预览」可查看合成图，满意后点击「应用锁屏」。使用「清空 LOGO」可恢复纯背景图。
 

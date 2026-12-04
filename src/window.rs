@@ -22,7 +22,7 @@ pub(crate) fn wide(text: &str) -> Vec<u16> {
 }
 
 pub(crate) fn notice(hwnd: HWND, text: &str, flags: u32) {
-    unsafe { MessageBoxW(hwnd, wide(text).as_ptr(), wide("Windows 锁屏设置").as_ptr(), flags) };
+    unsafe { MessageBoxW(hwnd, wide(text).as_ptr(), wide("MyLockScreen").as_ptr(), flags) };
 }
 
 pub fn run() {
@@ -42,7 +42,7 @@ pub fn run() {
             return;
         }
         let hwnd = CreateWindowExW(
-            0, class_name.as_ptr(), wide("Windows 锁屏设置").as_ptr(),
+            0, class_name.as_ptr(), wide("MyLockScreen").as_ptr(),
             WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX,
             CW_USEDEFAULT, CW_USEDEFAULT, 464, 248, 0, 0, instance, null(),
         );
